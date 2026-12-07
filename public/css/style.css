@@ -1,0 +1,288 @@
+body { 
+    font-family: Arial, sans-serif; 
+    margin: 0; 
+    padding: 0; 
+    background-color: #f4f4f9; 
+}
+nav { 
+    background-color: #333; 
+    padding: 15px; 
+}
+nav a { 
+    color: white; 
+    text-decoration: none; 
+    margin-right: 20px; 
+    font-weight: bold; 
+}
+nav a:hover { 
+    color: #4CAF50; 
+}
+.container { 
+    max-width: 800px; 
+    margin: 20px auto; 
+    padding: 20px; 
+    background: white; 
+    border-radius: 8px; 
+    box-shadow: 0 0 10px rgba(0,0,0,0.1); 
+}
+.btn { 
+    background-color: #4CAF50; 
+    color: white; 
+    padding: 10px 15px; 
+    border: none; 
+    cursor: pointer; 
+    border-radius: 4px; 
+}
+.btn:hover { 
+    background-color: #45a049; 
+}
+input, select { 
+    padding: 8px; 
+    margin: 5px 0; 
+    width: 100%; 
+    box-sizing: border-box; 
+}
+.checkbox-group { 
+    display: flex; 
+    align-items: center; 
+    gap: 10px; 
+    margin: 10px 0; 
+}
+.checkbox-group input { 
+    width: auto; 
+}
+/* ===== Strona główna ===== */
+a.btn {
+    display: inline-block;
+    text-decoration: none;
+}
+.btn-jasny {
+    background-color: transparent;
+    color: #2e7d32;
+    border: 2px solid #4CAF50;
+}
+.btn-jasny:hover {
+    background-color: #e8f5e9;
+}
+.alert-blad {
+    background: #fdecea;
+    color: #b71c1c;
+    border-left: 4px solid #e53935;
+    padding: 12px 16px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+}
+.hero {
+    text-align: center;
+    margin: -20px -20px 30px;
+    padding-bottom: 30px;
+    background: linear-gradient(180deg, #eef7ef 0%, #ffffff 100%);
+    border-radius: 8px 8px 0 0;
+}
+.hero-img {
+    width: 100%;
+    max-height: 380px;
+    object-fit: cover;
+    border-radius: 8px 8px 0 0;
+    display: block;
+}
+.hero-tekst {
+    padding: 0 24px;
+}
+.hero-etykieta {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 4px 12px;
+    background: #4CAF50;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-radius: 20px;
+}
+.hero h1 {
+    margin: 12px 0 10px;
+    font-size: 2.2em;
+    color: #222;
+}
+.hero p {
+    color: #555;
+    line-height: 1.6;
+    max-width: 620px;
+    margin: 0 auto 20px;
+}
+.hero-przyciski {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+.sekcja {
+    margin-bottom: 36px;
+}
+.sekcja h2 {
+    color: #222;
+    border-bottom: 3px solid #4CAF50;
+    padding-bottom: 6px;
+    display: inline-block;
+}
+.wstep {
+    color: #444;
+    line-height: 1.7;
+}
+.karty {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+.karta {
+    background: #fafafa;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    padding: 18px;
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.karta:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+}
+.karta-ikona {
+    font-size: 32px;
+}
+.karta h3 {
+    margin: 10px 0 6px;
+    color: #2e7d32;
+}
+.karta p {
+    margin: 0;
+    color: #555;
+    font-size: 0.95em;
+    line-height: 1.5;
+}
+.zastosowania {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+.zastosowanie {
+    border-left: 4px solid #4CAF50;
+    background: #f7faf7;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+}
+.zastosowanie h3 {
+    margin: 0 0 8px;
+    font-size: 1.05em;
+    color: #222;
+}
+.zastosowanie p {
+    margin: 0;
+    color: #555;
+    line-height: 1.55;
+    font-size: 0.95em;
+}
+.cytat {
+    margin-top: 24px;
+    padding: 16px 20px;
+    background: #333;
+    color: #eee;
+    border-radius: 8px;
+    line-height: 1.6;
+}
+.cytat strong {
+    color: #7bd07f;
+}
+
+/* ===== Elementy stron korzystających z Redis ===== */
+.tabela {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+    font-size: 0.95em;
+}
+.tabela th, .tabela td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e5e5e5;
+    text-align: left;
+}
+.tabela thead th, .tabela tfoot th {
+    background: #f0f5f0;
+}
+.tabela tbody th {
+    width: 40%;
+    color: #444;
+}
+.tabela a {
+    color: #2e7d32;
+}
+.formularz {
+    background: #f9f9f9;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    margin-bottom: 20px;
+}
+.formularz label {
+    display: block;
+    margin-top: 8px;
+    font-weight: bold;
+    font-size: 0.9em;
+}
+.formularz button {
+    margin-top: 15px;
+}
+.alert-ok {
+    background: #e8f5e9;
+    color: #1b5e20;
+    border-left: 4px solid #4CAF50;
+    padding: 12px 16px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+}
+.statystyki {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin: 15px 0;
+}
+.stat {
+    background: #f7faf7;
+    border: 1px solid #e0eee0;
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+    font-size: 0.85em;
+    color: #555;
+}
+.stat-liczba {
+    display: block;
+    font-size: 1.6em;
+    font-weight: bold;
+    color: #2e7d32;
+}
+.wynik {
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.85em;
+    color: white;
+    background: #999;
+}
+.wynik-udany { background: #4CAF50; }
+.wynik-przerwany { background: #FB8C00; }
+.wynik-awaria { background: #E53935; }
+.znacznik {
+    display: inline-block;
+    padding: 3px 10px;
+    margin: 0 6px 6px 0;
+    background: #e8f5e9;
+    border: 1px solid #c8e6c9;
+    border-radius: 12px;
+    font-size: 0.9em;
+}
+a.aktywny {
+    font-weight: bold;
+    color: #2e7d32;
+}

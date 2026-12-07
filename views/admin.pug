@@ -1,0 +1,45 @@
+extends layout
+
+block content
+  h1 Aktualności projektu
+  p Kolejność wpisów pochodzi z listy #[code aktualnosci] (najnowsze na początku), treść wpisów z tablic #[code aktualnosc:&lt;id&gt;].
+
+  div(style="margin-bottom: 40px;")
+    if aktualnosci.length > 0
+      each wpis in aktualnosci
+        div(style="background: white; padding: 15px; margin-bottom: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);")
+          h3(style="margin-top: 0;") #{wpis.tytul}
+          p(style="color: #777; margin-top: -8px;") Wpis nr #{wpis.id}, dodany #{wpis.data}
+          if wpis.zdjecie
+            img(src=wpis.zdjecie style="max-width: 100%; max-height: 300px; border-radius: 5px;")
+    else
+      p Brak wpisów w dzienniku.
+
+  hr
+
+  h2 Dodaj nowy wpis (Panel Admina)
+  p Prześlij zdjęcie z testów z dysku (JPG/PNG).
+
+  form(action="/admin/dodaj-wpis" method="POST" enctype="multipart/form-data" style="background: #f9f9f9; padding: 20px; border: 1px solid #ddd; border-radius: 5px;")
+    label Hasło autoryzacyjne:
+    input(type="password" name="haslo" required placeholder="Wpisz hasło")
+
+    label Tytuł wpisu:
+    input(type="text" name="tytul_zdjecia" required placeholder="Np. Pierwsze loty")
+
+    label Wybierz zdjęcie (JPG/PNG):
+    input(type="file" name="plik_zdjecia" accept="image/png, image/jpeg" required style="background: white;")
+
+    button.btn(type="submit" style="margin-top: 15px; width: 100%;") Opublikuj wpis
+
+  h2 Usuń wpis
+  p Numer wpisu jest widoczny pod tytułem każdego wpisu na liście powyżej.
+
+  form(action="/admin/usun-wpis" method="POST" style="background: #f9f9f9; padding: 20px; border: 1px solid #ddd; border-radius: 5px; margin-top: 10px;")
+    label Hasło autoryzacyjne:
+    input(type="password" name="haslo" required placeholder="Wpisz hasło")
+
+    label Numer wpisu do usunięcia:
+    input(type="number" name="numer_wpisu" min="1" required placeholder="Np. 4")
+
+    button.btn(type="submit" style="margin-top: 15px; width: 100%; background-color: #e53935;") Usuń wpis

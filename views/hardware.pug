@@ -1,0 +1,20 @@
+extends layout
+
+block content
+  h1 Specyfikacja sprzętu
+  h2 Nazwa komponentu: #{sprzet.nazwa}
+  p
+    strong Kategoria:
+    |  #{sprzet.kategoria}
+    br
+    strong Waga:
+    |  #{sprzet.waga_g} g
+
+  div(style="padding: 15px; border-left: 4px solid #4CAF50; background-color: #f9f9f9; display: flex; gap: 20px; align-items: flex-start; white-space: pre-line;")
+    if sprzet.obrazek
+      img(src=sprzet.obrazek alt=sprzet.nazwa style="max-width: 250px; border-radius: 8px;")
+    div
+      p <strong>Opis techniczny:</strong> #{sprzet.opis}
+
+  p
+    a(href="/hardware") &larr; Wszystkie komponenty

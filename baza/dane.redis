@@ -1,0 +1,120 @@
+SET projekt:tytul "Autonomiczny dron AI do śledzenia obiektów"
+SET projekt:opis "Dron oparty o kontroler Pixhawk 6C (ArduPilot) i komputer Nvidia Jetson Orin Nano, który wykrywa obiekty modelami YOLO i przekazuje polecenia ruchu przez MAVLink."
+MSET firmware:ardupilot "4.5.7" firmware:jetpack "6.1" firmware:ultralytics "8.3.40" firmware:mavros "2.8.0"
+MSET param:WPNAV_SPEED 500 param:RTL_ALT 1500 param:FENCE_RADIUS 150 param:FENCE_ALT_MAX 40 param:ANGLE_MAX 3000
+MSET param:BATT_LOW_VOLT 14.0 param:BATT_CRT_VOLT 13.6
+SET licznik:odwiedziny 0
+SET licznik:aktualnosci 4
+SET licznik:loty 15
+SET licznik:wydruki 3
+HSET oprogramowanie:ardupilot nazwa "ArduPilot" obrazek "/images/ArduLogo.png" licencja "GPLv3" protokol "MAVLink 2" opis "Oprogramowanie open-source działające na kontrolerze Pixhawk. W tym projekcie odpowiada za wykonywanie komend sterujących przesyłanych z Nvidia Jetson za pomocą protokołu MAVLink, stabilizację lotu oraz obsługę systemów bezpieczeństwa."
+
+HSET sprzet:pixhawk nazwa "Pixhawk 6C" kategoria "elektronika" waga_g 59.3 obrazek "/images/pixhawk.jpg" opis "Kontroler lotu z oprogramowaniem ArduPilot. Obsługuje niskopoziomową stabilizację lotu i nawigację GPS. Został wybrany ze względu na jego niezawodność, różnorodność portów i jakość wykonania.\nSpecyfikacja:\nProcesor (FMU): STM32H743, 32-bitowy Arm Cortex-M7 @ 480 MHz, 2 MB Flash, 1 MB SRAM\nProcesor (IO): STM32F103, 32-bitowy Arm Cortex-M3 @ 72 MHz, 64 KB SRAM\nCzujniki: ICM-42688-P, BMI055 (akcelerometr/żyroskop); IST8310 (magnetometr); MS5611 (barometr)\nParametry napięcia: maks. wejście 6 V; USB 4,75-5,25 V; szyna serwo 0-36 V\nTemperatura pracy: -25 °C do +85 °C\nWymiary: 84,8x44x12,4 mm"
+HSET sprzet:jetson nazwa "Nvidia Jetson Orin Nano" kategoria "elektronika" waga_g 420 obrazek "/images/jetson.jpg" opis "Komputer pokładowy do obliczeń sztucznej inteligencji. Przetwarza obraz z kamery i wykrywa obiekty używając modeli YOLO.\nWybrany ze względu na duży zapas mocy obliczeniowej umożliwiający przyszłą rozbudowę. Zamontowany w metalowej obudowie chroniącej płytę i odprowadzającej ciepło.\nSpecyfikacja:\nArchitektura NVIDIA Ampere z 1024 rdzeniami CUDA i 32 rdzeniami tensor\n6-rdzeniowy Arm Cortex-A78AE v8.2, 64-bitowy CPU\nWydajność AI: 67 TOPS\n8 GB 128-bitowej pamięci LPDDR5 102 GB/s\nWsparcie dla zewnętrznego NVMe\nMoc: 7 do 25 W"
+HSET sprzet:kamera nazwa "Kamera 12 Mpx (klon Raspberry Pi Camera Module 3)" kategoria "elektronika" waga_g 4 opis "Chiński odpowiednik kamery Raspberry Pi Camera Module 3 z węższym kątem widzenia. Podłączona do Jetsona przez złącze CSI, obraz 1280x720 trafia bezpośrednio do modelu YOLO."
+HSET sprzet:gps nazwa "Holybro M10 GPS" kategoria "elektronika" waga_g 32 opis "Odbiornik GNSS u-blox M10 z kompasem IST8310. Zapewnia pozycję dla trybów LOITER, GUIDED i AUTO oraz powrót do punktu startu (RTL)."
+HSET sprzet:bateria nazwa "LiPo 4S 5200 mAh" kategoria "zasilanie" waga_g 520 opis "Akumulator 14,8 V. Pełne naładowanie 16,8 V, napięcie ostrzegawcze 14,0 V, krytyczne 13,6 V."
+HSET sprzet:silniki nazwa "Emax ECO 3115 900KV" kategoria "naped" waga_g 252 opis "Bezszczotkowe silniki 3115 o współczynniku 900 KV, przeznaczone do zasilania 4-6S i większych śmigieł. Na dronie pracują 4 sztuki (podana masa dotyczy kompletu)."
+HSET sprzet:odbiornik nazwa "RadioMaster RP2 ExpressLRS 2.4 GHz" kategoria "elektronika" waga_g 1 opis "Odbiornik ELRS połączony z kontrolerem Pixhawk przez UART (protokół CRSF). Utrata sygnału z aparatury uruchamia failsafe RTL."
+HSET sprzet:pilot nazwa "RadioMaster Pocket ELRS" kategoria "naziemne" waga_g 280 opis "Kompaktowa aparatura sterująca z wbudowanym modułem ExpressLRS 2.4 GHz i systemem EdgeTX. Służy do ręcznego sterowania i przełączania trybów lotu (LOITER, GUIDED, AUTO, RTL). Nie jest montowana na dronie."
+SADD sprzet:wszystkie pixhawk jetson kamera gps odbiornik silniki bateria pilot
+SADD kategoria:elektronika pixhawk jetson kamera gps odbiornik
+SADD kategoria:naped silniki
+SADD kategoria:zasilanie bateria
+SADD kategoria:naziemne pilot
+
+HSET wydruk:1 nazwa "Mocowanie kamery" material "PETG" gotowe 1 waga_g 38 czas_druku_min 185 data_druku "2026-09-02" opis "Specjalnie zaprojektowane mocowanie, zapewniające odpowiednie wyważenie gimbala."
+HSET wydruk:2 nazwa "Mocowanie na gimbal" material "PETG" gotowe 1 waga_g 52 czas_druku_min 240 data_druku "2026-09-07" opis "Uchwyt zaprojektowany specjalnie do zastosowanej ramy drona. Zapewnia sztywność i bezpieczeństwo montażu."
+HSET wydruk:3 nazwa "Miękki uchwyt na baterię 3s" material "TPU" gotowe 1 waga_g 14 czas_druku_min 95 data_druku "2026-09-15" opis "Zaprojektowany pod baterie BetaFPV LAVA II 3s 680 mAh. Oryginalnie miał służyć do zabezpieczenia baterii w lotach FPV dronem SpeedyBee Mario Mini25."
+SADD wydruki:wszystkie 1 2 3
+SADD wydruki:gotowe 1 2 3
+SADD material:PETG 1 2
+SADD material:TPU 3
+ZADD ranking:wydruki:czas 185 1 240 2 95 3
+
+HSET yolo:yolov8n nazwa "YOLOv8n" parametry_mln 3.2 map50_95 37.3 fps_benchmark 85 rozdzielczosc 640 format "TensorRT FP16"
+HSET yolo:yolov8s nazwa "YOLOv8s" parametry_mln 11.2 map50_95 44.9 fps_benchmark 52 rozdzielczosc 640 format "TensorRT FP16"
+HSET yolo:yolo11n nazwa "YOLO11n" parametry_mln 2.6 map50_95 39.5 fps_benchmark 90 rozdzielczosc 640 format "TensorRT FP16"
+HSET yolo:yolo11s nazwa "YOLO11s" parametry_mln 9.4 map50_95 47.0 fps_benchmark 55 rozdzielczosc 640 format "TensorRT FP16"
+ZADD ranking:yolo:fps 85 yolov8n 52 yolov8s 90 yolo11n 55 yolo11s
+ZADD ranking:yolo:map 37.3 yolov8n 44.9 yolov8s 39.5 yolo11n 47.0 yolo11s
+SADD yolo:klasy_sledzone osoba samochod 
+
+HSET lot:1 data "2026-09-05" model "yolov8n" czas_s 312 max_wys_m 8 dystans_m 140 wykrycia 46 sr_fps 27.4 napiecie_start 16.8 napiecie_koniec 15.1 tryb "LOITER" wynik "udany"
+HSET lot:2 data "2026-09-12" model "yolov8n" czas_s 405 max_wys_m 12 dystans_m 260 wykrycia 88 sr_fps 28.1 napiecie_start 16.8 napiecie_koniec 14.9 tryb "LOITER" wynik "udany"
+HSET lot:3 data "2026-09-19" model "yolov8n" czas_s 188 max_wys_m 10 dystans_m 95 wykrycia 21 sr_fps 26.9 napiecie_start 16.7 napiecie_koniec 15.6 tryb "GUIDED" wynik "przerwany"
+HSET lot:4 data "2026-09-26" model "yolov8s" czas_s 356 max_wys_m 15 dystans_m 310 wykrycia 134 sr_fps 18.6 napiecie_start 16.8 napiecie_koniec 14.8 tryb "GUIDED" wynik "udany"
+HSET lot:5 data "2026-10-03" model "yolov8s" czas_s 420 max_wys_m 15 dystans_m 380 wykrycia 162 sr_fps 19.2 napiecie_start 16.8 napiecie_koniec 14.6 tryb "GUIDED" wynik "udany"
+HSET lot:6 data "2026-10-04" model "yolov8s" czas_s 95 max_wys_m 6 dystans_m 30 wykrycia 4 sr_fps 18.9 napiecie_start 16.6 napiecie_koniec 16.1 tryb "GUIDED" wynik "awaria"
+HSET lot:7 data "2026-10-10" model "yolo11n" czas_s 398 max_wys_m 20 dystans_m 450 wykrycia 175 sr_fps 30.2 napiecie_start 16.8 napiecie_koniec 14.7 tryb "GUIDED" wynik "udany"
+HSET lot:8 data "2026-10-17" model "yolo11n" czas_s 512 max_wys_m 25 dystans_m 620 wykrycia 241 sr_fps 29.8 napiecie_start 16.8 napiecie_koniec 14.3 tryb "AUTO" wynik "udany"
+HSET lot:9 data "2026-10-24" model "yolo11n" czas_s 274 max_wys_m 18 dystans_m 300 wykrycia 98 sr_fps 30.5 napiecie_start 16.7 napiecie_koniec 15.2 tryb "GUIDED" wynik "przerwany"
+HSET lot:10 data "2026-10-31" model "yolo11s" czas_s 465 max_wys_m 25 dystans_m 540 wykrycia 263 sr_fps 21.4 napiecie_start 16.8 napiecie_koniec 14.4 tryb "GUIDED" wynik "udany"
+HSET lot:11 data "2026-11-07" model "yolo11s" czas_s 530 max_wys_m 30 dystans_m 700 wykrycia 302 sr_fps 20.9 napiecie_start 16.8 napiecie_koniec 14.2 tryb "AUTO" wynik "udany"
+HSET lot:12 data "2026-11-08" model "yolo11s" czas_s 160 max_wys_m 12 dystans_m 110 wykrycia 37 sr_fps 21.1 napiecie_start 16.7 napiecie_koniec 15.8 tryb "GUIDED" wynik "przerwany"
+HSET lot:13 data "2026-11-14" model "yolo11n" czas_s 488 max_wys_m 30 dystans_m 640 wykrycia 229 sr_fps 30.1 napiecie_start 16.8 napiecie_koniec 14.4 tryb "AUTO" wynik "udany"
+HSET lot:14 data "2026-11-21" model "yolo11s" czas_s 545 max_wys_m 35 dystans_m 760 wykrycia 318 sr_fps 21.6 napiecie_start 16.8 napiecie_koniec 14.1 tryb "AUTO" wynik "udany"
+HSET lot:15 data "2026-11-28" model "yolo11s" czas_s 502 max_wys_m 30 dystans_m 690 wykrycia 287 sr_fps 21.3 napiecie_start 16.8 napiecie_koniec 14.3 tryb "GUIDED" wynik "udany"
+SADD loty:wszystkie 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15
+ZADD ranking:loty:czas 312 1 405 2 188 3 356 4 420 5 95 6 398 7 512 8 274 9 465 10 530 11 160 12 488 13 545 14 502 15
+ZADD ranking:loty:wykrycia 46 1 88 2 21 3 134 4 162 5 4 6 175 7 241 8 98 9 263 10 302 11 37 12 229 13 318 14 287 15
+SADD lot:1:klasy osoba
+SADD lot:2:klasy osoba samochod
+SADD lot:3:klasy osoba
+SADD lot:4:klasy osoba samochod rower
+SADD lot:5:klasy osoba samochod
+SADD lot:6:klasy osoba
+SADD lot:7:klasy osoba samochod pies
+SADD lot:8:klasy osoba samochod rower
+SADD lot:9:klasy samochod
+SADD lot:10:klasy osoba samochod rower pies
+SADD lot:11:klasy osoba samochod
+SADD lot:12:klasy osoba
+SADD lot:13:klasy osoba samochod rower
+SADD lot:14:klasy osoba samochod ciezarowka
+SADD lot:15:klasy osoba samochod pies
+
+RPUSH lot:3:zdarzenia "t+000s ARM" "t+004s TAKEOFF 10 m" "t+015s GUIDED: start śledzenia (osoba)" "t+142s Utrata sygnału RC (ELRS) > 5 s" "t+147s FAILSAFE: RTL" "t+188s LAND, DISARM"
+RPUSH lot:6:zdarzenia "t+000s ARM" "t+003s TAKEOFF 6 m" "t+041s Wysokie wibracje osi Z" "t+058s EKF variance: kompas" "t+060s Tryb LAND wymuszony przez EKF failsafe" "t+095s DISARM"
+RPUSH lot:9:zdarzenia "t+000s ARM" "t+005s TAKEOFF 18 m" "t+020s GUIDED: start śledzenia (samochód)" "t+190s Porywy wiatru 11 m/s" "t+205s Operator: przełączenie na LOITER" "t+274s LAND, DISARM"
+RPUSH lot:12:zdarzenia "t+000s ARM" "t+004s TAKEOFF 12 m" "t+018s GUIDED: start śledzenia (osoba)" "t+121s Przekroczenie geofence (150 m)" "t+122s FAILSAFE: RTL" "t+160s LAND, DISARM"
+RPUSH lot:14:zdarzenia "t+000s ARM" "t+005s TAKEOFF 35 m" "t+012s AUTO: misja 1 (6 waypointów)" "t+230s Wykryto ciężarówkę, pewność 0.91" "t+410s Napięcie 14.4 V" "t+520s RTL" "t+545s LAND, DISARM"
+
+HSET aktualnosc:1 tytul "Zbudowano platformę testową" zdjecie "/images/dron.jpg" data "2026-08-30"
+HSET aktualnosc:2 tytul "Pierwsze polowe testy śledzenia" zdjecie "/images/first_test.jpg" data "2026-09-05"
+HSET aktualnosc:3 tytul "Pierwsze testy śledzenia samochodu" zdjecie "/images/1793814062217_first_car_test.jpg" data "2026-10-10"
+HSET aktualnosc:4 tytul "Porównanie rozmiaru dronów" zdjecie "/images/1793995848546_drony.jpg" data "2026-11-06"
+LPUSH aktualnosci 1 2 3 4
+
+RPUSH zadania:do_zrobienia "Przetestować YOLO11s" "Przeprowadzić testy YOLO11n" "Strojenie PID po zmianie śmigieł" "Test śledzenia w nocy"
+RPUSH zadania:zrobione "Montaż ramy i napędu" "Kalibracja kompasu i akcelerometru" "Konfiguracja MAVLink Jetson - Pixhawk" "Eksport YOLO do TensorRT" "Pierwszy lot w trybie GUIDED"
+
+SETBIT loty:2026:dni 248 1
+SETBIT loty:2026:dni 255 1
+SETBIT loty:2026:dni 262 1
+SETBIT loty:2026:dni 269 1
+SETBIT loty:2026:dni 276 1
+SETBIT loty:2026:dni 277 1
+SETBIT loty:2026:dni 283 1
+SETBIT loty:2026:dni 290 1
+SETBIT loty:2026:dni 297 1
+SETBIT loty:2026:dni 304 1
+SETBIT loty:2026:dni 311 1
+SETBIT loty:2026:dni 312 1
+SETBIT loty:2026:dni 318 1
+SETBIT loty:2026:dni 325 1
+SETBIT loty:2026:dni 332 1
+SETBIT sledzenie:2026:udane 248 1
+SETBIT sledzenie:2026:udane 255 1
+SETBIT sledzenie:2026:udane 269 1
+SETBIT sledzenie:2026:udane 276 1
+SETBIT sledzenie:2026:udane 283 1
+SETBIT sledzenie:2026:udane 290 1
+SETBIT sledzenie:2026:udane 304 1
+SETBIT sledzenie:2026:udane 311 1
+SETBIT sledzenie:2026:udane 318 1
+SETBIT sledzenie:2026:udane 325 1
+SETBIT sledzenie:2026:udane 332 1
+SETBIT druk:2026:dni 245 1
+SETBIT druk:2026:dni 250 1
+SETBIT druk:2026:dni 258 1

@@ -1,0 +1,35 @@
+extends layout
+
+block content
+  h1 Raport: loty w podziale na modele YOLO
+  p Zestawienie liczy skrypt Lua wykonywany po stronie bazy Redis. Skrypt przechodzi po wszystkich lotach, filtruje je, grupuje według użytego modelu i łączy z danymi modelu (FPS z benchmarku).
+
+  form(action="/raport" method="GET" style="background: #eee; padding: 15px; border-radius: 5px; margin-bottom: 20px;")
+    label(for="min") Minimalna liczba wykryć w locie:
+    input#min(type="number" name="min" min="0" value=min)
+    label(for="wynik") Wynik lotu:
+    select#wynik(name="wynik")
+      each w in wynikiLotu
+        option(value=w selected=(w === wynik))= w
+    button.btn(type="submit" style="margin-top: 10px;") Przelicz raport
+
+  if wiersze.length
+    table.tabela
+      thead
+        tr
+          th Model
+          th Liczba lotów
+          th Łączny czas [s]
+          th Wykrycia
+          th Wykrycia na minutę
+          th Śr. FPS w locie
+          th % FPS z benchmarku
+          th Najdłuższy lot
+      tbody
+        each w in wiersze
+          tr
+            each pole in w
+              td= pole
+    p(style="color: #666; font-size: 0.9em;") Modele posortowane malejąco według liczby wykryć na minutę lotu.
+  else
+    p(style="color: red;") Żaden lot nie spełnia podanych warunków.

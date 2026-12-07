@@ -1,0 +1,23 @@
+extends layout
+
+block content
+  h1 Sprzęt drona
+  p Komponenty zapisane w bazie Redis: identyfikatory w zbiorze #[code sprzet:wszystkie], dane w tablicach asocjacyjnych #[code sprzet:&lt;id&gt;].
+
+  table.tabela
+    thead
+      tr
+        th Komponent
+        th Kategoria
+        th Waga [g]
+    tbody
+      each s in sprzet
+        tr
+          td
+            a(href=`/hardware/${s.id}`)= s.nazwa
+          td= s.kategoria
+          td= s.waga_g
+    tfoot
+      tr
+        th(colspan="2") Łączna masa komponentów na pokładzie (bez sprzętu naziemnego)
+        th= masa.toFixed(1)

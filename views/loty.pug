@@ -1,0 +1,39 @@
+extends layout
+
+block content
+  h1 Loty testowe
+  p Dane każdego lotu są zapisane w tablicy asocjacyjnej #[code lot:&lt;nr&gt;]. Sortowanie według czasu lotu i liczby wykryć korzysta z rankingów (zbiorów posortowanych).
+  p Liczba dni, w których odbyły się loty: #[strong= dniLotow]
+
+  p
+    strong Sortuj według:
+    | &nbsp;
+    a(href="/loty" class=(sort === 'data' ? 'aktywny' : '')) daty
+    | &nbsp;|&nbsp;
+    a(href="/loty?sort=czas" class=(sort === 'czas' ? 'aktywny' : '')) czasu lotu
+    | &nbsp;|&nbsp;
+    a(href="/loty?sort=wykrycia" class=(sort === 'wykrycia' ? 'aktywny' : '')) liczby wykryć
+
+  table.tabela
+    thead
+      tr
+        th Nr
+        th Data
+        th Model YOLO
+        th Czas [s]
+        th Wykrycia
+        th Śr. FPS
+        th Tryb
+        th Wynik
+    tbody
+      each l in loty
+        tr
+          td= l.id
+          td= l.data
+          td= l.model
+          td= l.czas_s
+          td= l.wykrycia
+          td= l.sr_fps
+          td= l.tryb
+          td
+            span(class=`wynik wynik-${l.wynik}`)= l.wynik

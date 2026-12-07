@@ -1,0 +1,56 @@
+extends layout
+
+block content
+  h1 #{tytul}
+
+  div(style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px;")
+    div(style="text-align: center; margin-bottom: 20px;")
+      img(src=dane.obrazek alt="Logo ArduPilot" style="max-width: 300px; border-radius: 8px;")
+
+    h2 Rola w systemie
+    p #{dane.opis}
+    p
+      strong Wersja firmware:
+      |  #{wersja} &nbsp;|&nbsp;
+      strong Protokół:
+      |  #{dane.protokol} &nbsp;|&nbsp;
+      strong Licencja:
+      |  #{dane.licencja}
+
+    h3 Kluczowe zadania w locie:
+    ul(style="line-height: 1.6;")
+      li Odbieranie wektorów ruchu i celu z modelu sztucznej inteligencji (YOLO na Jetsonie).
+      li Fuzja danych z czujników (IMU, magnetometr, GPS) w celu precyzyjnej orientacji w przestrzeni.
+      li Autonomiczne zarządzanie bezpieczeństwem (np. tryb Return To Launch) na wypadek utraty łączności.
+
+  h2 Parametry ArduPilot
+  p Wartości parametrów są kluczami typu String #[code param:&lt;NAZWA&gt;], odczytanymi jednym poleceniem #[code MGET].
+
+  if komunikat
+    div.alert-ok= komunikat
+  if blad
+    div.alert-blad= blad
+
+  table.tabela
+    thead
+      tr
+        th Parametr
+        th Opis
+        th Wartość
+    tbody
+      each p in parametry
+        tr
+          td
+            code= p.nazwa
+          td= p.opis
+          td= p.wartosc
+
+  h3 Zmień wartość parametru
+  form.formularz(action="/ardupilot/parametr" method="POST")
+    label(for="nazwa") Parametr:
+    select#nazwa(name="nazwa")
+      each p in parametry
+        option(value=p.nazwa)= p.nazwa + ' – ' + p.opis
+    label(for="wartosc") Nowa wartość (liczba):
+    input#wartosc(type="number" step="any" name="wartosc" required placeholder="Np. 600")
+    button.btn(type="submit") Zapisz w bazie

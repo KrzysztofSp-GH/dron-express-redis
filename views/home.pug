@@ -1,0 +1,59 @@
+extends layout
+
+block content
+  if blad
+    div.alert-blad= blad
+
+  section.hero
+    img.hero-img(src="/images/dron.jpg" alt="Mój dron AI")
+    div.hero-tekst
+      span.hero-etykieta Praca magisterska
+      h1 Autonomiczny dron AI
+      p Aplikacja prezentuje architekturę mojego drona autonomicznego budowanego w ramach pracy magisterskiej – od kontrolera lotu, przez komputer pokładowy, aż po modele sieci neuronowych wykrywające obiekty w czasie rzeczywistym.
+      div.hero-przyciski
+        a.btn(href="/hardware/jetson") Poznaj sprzęt
+        a.btn.btn-jasny(href="/ardupilot") Oprogramowanie
+
+  section.sekcja
+    h2 Projekt w liczbach
+    p.wstep Dane odczytane z bazy Redis.
+    div.statystyki
+      div.stat
+        span.stat-liczba= statystyki.liczbaLotow
+        span lotów testowych
+      div.stat
+        span.stat-liczba= statystyki.dniLotow
+        span dni z lotami
+      div.stat
+        span.stat-liczba= statystyki.liczbaWydrukow
+        span wydruków 3D
+      div.stat
+        span.stat-liczba= statystyki.odwiedziny
+        span odwiedzin strony
+    p
+      strong Wersje oprogramowania:
+      |  ArduPilot #{firmware.ardupilot}, JetPack #{firmware.jetpack}, Ultralytics #{firmware.ultralytics}
+    if zadania.length
+      p
+        strong Najbliższe zadania:
+      ul
+        each z in zadania
+          li= z
+
+  section.sekcja
+    h2 Główne założenia projektu
+    div.karty
+      div.karta
+        div.karta-ikona 🎯
+        h3 Śledzenie obiektów
+        p Autonomiczne śledzenie obiektów z wykorzystaniem sieci neuronowych.
+      div.karta
+        div.karta-ikona 🧠
+        h3 Modele YOLO
+        p Wykorzystanie i porównanie modeli YOLO do detekcji obrazu w czasie rzeczywistym.
+      div.karta
+        div.karta-ikona 🔗
+        h3 Komunikacja
+        p Wymiana danych pomiędzy komputerem pokładowym a kontrolerem lotu.
+
+  

@@ -1,0 +1,68 @@
+ECHO "1. Kilka pól naraz: nazwa, data i status misji"
+JSON.GET misja:1 $.nazwa $.data $.status
+ECHO "2. Cały zagnieżdżony obiekt komputera pokładowego"
+JSON.GET misja:1 $.dron.komputer
+ECHO "3. Typy wszystkich waypointów (wildcard w tablicy)"
+JSON.GET misja:1 $.waypointy[*].typ
+ECHO "4. Ostatni waypoint misji (indeks ujemny)"
+JSON.GET misja:1 $.waypointy[-1]
+ECHO "5. Wszystkie szerokości geograficzne w dokumencie (zejście rekurencyjne ..)"
+JSON.GET misja:1 $..lat
+ECHO "6. Wykrycia z pewnością co najmniej 0.9 (filtr)"
+JSON.GET misja:1 '$.sledzenie.wykrycia[?(@.pewnosc>=0.9)]'
+ECHO "7. Sekundy lotu, w których wykryto osobę (filtr po tekście)"
+JSON.GET misja:1 '$.sledzenie.wykrycia[?(@.klasa=="osoba")].t_s'
+ECHO "8. Numery zwykłych waypointów na wysokości min. 30 m (filtr z dwoma warunkami)"
+JSON.GET misja:1 '$.waypointy[?(@.wys_m>=30 && @.typ=="WAYPOINT")].nr'
+ECHO "9. Szerokości ramek (bbox[2]) śledzonych obiektów"
+JSON.GET misja:1 '$.sledzenie.wykrycia[?(@.sledzony==true)].bbox[2]'
+ECHO "10. Średni FPS z obu misji jednym poleceniem"
+JSON.MGET misja:1 misja:2 $.telemetria.sr_fps
+ECHO "11. Typy wszystkich pól najwyższego poziomu (string, integer, boolean, object, array, null)"
+JSON.TYPE misja:1 $.*
+ECHO "12. Nazwy pól obiektu pogoda"
+JSON.OBJKEYS misja:1 $.pogoda
+ECHO "13. Liczba pól obiektu kontrolera lotu"
+JSON.OBJLEN misja:1 $.dron.kontroler
+ECHO "14. Długość tablic wykryć w całym dokumencie"
+JSON.ARRLEN misja:1 $..wykrycia
+ECHO "15. Pozycja tagu AUTO w tablicy tagów"
+JSON.ARRINDEX misja:1 $.tagi '"AUTO"'
+ECHO "16. Długość nazwy misji"
+JSON.STRLEN misja:1 $.nazwa
+ECHO "17. Dane baterii w formacie RESP"
+JSON.RESP misja:1 $.telemetria.bateria
+ECHO "18. Rozmiar dokumentu w pamięci (bajty)"
+JSON.DEBUG MEMORY misja:1
+ECHO "19. Wpisanie uwag w miejsce wartości null"
+JSON.SET misja:1 $.uwagi '"Porywy wiatru do 7.8 m/s, cel utracony 2 razy."'
+ECHO "20. Dopisanie dwóch tagów na koniec tablicy"
+JSON.ARRAPPEND misja:1 $.tagi '"zweryfikowana"' '"raport"'
+ECHO "21. Wstawienie dodatkowego waypointu przed RTL (indeks 5)"
+JSON.ARRINSERT misja:1 $.waypointy 5 '{"nr":7,"typ":"WAYPOINT","lat":50.8125,"lon":19.12,"wys_m":20,"predkosc_ms":4.0,"wykonany":false}'
+ECHO "22. Usunięcie wstawionego waypointu (zwraca usunięty element)"
+JSON.ARRPOP misja:1 $.waypointy 5
+ECHO "23. Doliczenie czasu lotu (545 s = ok. 0.15 h) do nalotu operatora"
+JSON.NUMINCRBY misja:1 $.operator.nalot_h 0.15
+ECHO "24. Zwiększenie prędkości na wszystkich waypointach o 10% (null pozostaje null)"
+JSON.NUMMULTBY misja:1 $.waypointy[*].predkosc_ms 1.1
+ECHO "25. Zatwierdzenie drugiej misji (zmiana false na true)"
+JSON.TOGGLE misja:2 $.zatwierdzona
+ECHO "26. Dopisanie tekstu do istniejących uwag"
+JSON.STRAPPEND misja:2 $.uwagi '" Poprawione w modelu YOLO11s."'
+ECHO "27. Scalenie pogody: zmiana wiatru, usunięcie porywów (null), dodanie ciśnienia"
+JSON.MERGE misja:1 $.pogoda '{"wiatr_ms":5.0,"porywy_ms":null,"cisnienie_hpa":1012}'
+ECHO "28. Zmiana statusu w dwóch dokumentach jednym poleceniem"
+JSON.MSET misja:1 $.status '"zarchiwizowana"' misja:2 $.status '"zarchiwizowana"'
+ECHO "29. Pozostawienie tylko dwóch pierwszych wykryć w drugiej misji"
+JSON.ARRTRIM misja:2 $.sledzenie.wykrycia 0 1
+ECHO "30. Wyczyszczenie listy załączników drugiej misji"
+JSON.CLEAR misja:2 $.zalaczniki
+ECHO "31. Usunięcie ramek bbox ze wszystkich wykryć drugiej misji"
+JSON.FORGET misja:2 $.sledzenie.wykrycia[*].bbox
+ECHO "32. Usunięcie pustego pola zalaczniki z pierwszej misji"
+JSON.DEL misja:1 $.zalaczniki
+ECHO "33. Sprawdzenie zmian w pierwszej misji"
+JSON.GET misja:1 $.status $.uwagi $.tagi $.pogoda $.operator.nalot_h
+ECHO "34. Sprawdzenie zmian w drugiej misji"
+JSON.GET misja:2 $.status $.zatwierdzona $.uwagi $.sledzenie.wykrycia $.zalaczniki

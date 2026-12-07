@@ -1,0 +1,36 @@
+extends layout
+
+block content
+  h1 Porównanie modeli YOLO
+  p Ranking według dokładności (zbiór posortowany #[code ranking:yolo:map]), dane modeli z tablic asocjacyjnych #[code yolo:&lt;model&gt;]. Wszystkie modele uruchamiane na Jetson Orin Nano.
+
+  table.tabela
+    thead
+      tr
+        th Miejsce
+        th Model
+        th Parametry [mln]
+        th mAP50-95
+        th FPS (benchmark)
+        th Format
+    tbody
+      each m in modele
+        tr
+          td= m.miejsce
+          td
+            strong= m.nazwa
+          td= m.parametry_mln
+          td= m.map50_95
+          td= m.fps_benchmark
+          td= m.format
+
+  p
+    | Najszybszy model: 
+    strong #{najszybszy.nazwa}
+    |  – #{najszybszy.fps} FPS
+
+  h2 Śledzone klasy obiektów
+  p Zbiór #[code yolo:klasy_sledzone]:
+  p
+    each k in klasy
+      span.znacznik= k

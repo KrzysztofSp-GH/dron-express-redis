@@ -1,0 +1,23 @@
+{
+  "name": "projekt_express",
+  "version": "1.0.0",
+  "description": "",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "seed": "node scripts/json-do-redis.js && node scripts/seed.js --reset baza/dane.redis baza/misja.redis",
+    "cli": "node scripts/cli.js",
+    "wykonaj": "node scripts/wykonaj.js",
+    "lua": "node scripts/lua.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^4.22.3",
+    "ioredis": "^5.11.1",
+    "multer": "^2.5.0",
+    "pug": "^3.0.4"
+  }
+}

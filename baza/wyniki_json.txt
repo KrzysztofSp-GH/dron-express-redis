@@ -1,0 +1,162 @@
+### 1. Kilka pól naraz: nazwa, data i status misji
+> JSON.GET misja:1 $.nazwa $.data $.status
+"{"$.nazwa":["Śledzenie pojazdu na parkingu"],"$.data":["2026-11-21"],"$.status":["zakonczona"]}"
+
+### 2. Cały zagnieżdżony obiekt komputera pokładowego
+> JSON.GET misja:1 $.dron.komputer
+"[{"model":"Jetson Orin Nano","model_yolo":"yolo11s","precyzja":"FP16","rozdzielczosc":[1280,720]}]"
+
+### 3. Typy wszystkich waypointów (wildcard w tablicy)
+> JSON.GET misja:1 $.waypointy[*].typ
+"["TAKEOFF","WAYPOINT","WAYPOINT","LOITER_TIME","WAYPOINT","RETURN_TO_LAUNCH"]"
+
+### 4. Ostatni waypoint misji (indeks ujemny)
+> JSON.GET misja:1 $.waypointy[-1]
+"[{"nr":6,"typ":"RETURN_TO_LAUNCH","lat":50.812614,"lon":19.118972,"wys_m":15,"predkosc_ms":null,"wykonany":true}]"
+
+### 5. Wszystkie szerokości geograficzne w dokumencie (zejście rekurencyjne ..)
+> JSON.GET misja:1 $..lat
+"[50.812614,50.81328,50.813902,50.813455,50.81273,50.812614]"
+
+### 6. Wykrycia z pewnością co najmniej 0.9 (filtr)
+> JSON.GET misja:1 '$.sledzenie.wykrycia[?(@.pewnosc>=0.9)]'
+"[{"t_s":102,"klasa":"samochod","pewnosc":0.92,"bbox":[530,248,110,72],"sledzony":true},{"t_s":230,"klasa":"ciezarowka","pewnosc":0.91,"bbox":[300,160,210,120],"sledzony":false},{"t_s":341,"klasa":"samochod","pewnosc":0.95,"bbox":[598,262,118,80],"sledzony":true}]"
+
+### 7. Sekundy lotu, w których wykryto osobę (filtr po tekście)
+> JSON.GET misja:1 '$.sledzenie.wykrycia[?(@.klasa=="osoba")].t_s'
+"[63,288]"
+
+### 8. Numery zwykłych waypointów na wysokości min. 30 m (filtr z dwoma warunkami)
+> JSON.GET misja:1 '$.waypointy[?(@.wys_m>=30 && @.typ=="WAYPOINT")].nr'
+"[2,3]"
+
+### 9. Szerokości ramek (bbox[2]) śledzonych obiektów
+> JSON.GET misja:1 '$.sledzenie.wykrycia[?(@.sledzony==true)].bbox[2]'
+"[96,110,84,118]"
+
+### 10. Średni FPS z obu misji jednym poleceniem
+> JSON.MGET misja:1 misja:2 $.telemetria.sr_fps
+1) "[21.6]"
+2) "[29.8]"
+
+### 11. Typy wszystkich pól najwyższego poziomu (string, integer, boolean, object, array, null)
+> JSON.TYPE misja:1 $.*
+1) "string"
+2) "string"
+3) "string"
+4) "integer"
+5) "string"
+6) "boolean"
+7) "object"
+8) "object"
+9) "object"
+10) "object"
+11) "array"
+12) "object"
+13) "object"
+14) "array"
+15) "null"
+16) "array"
+
+### 12. Nazwy pól obiektu pogoda
+> JSON.OBJKEYS misja:1 $.pogoda
+1) 1) "temperatura_c"
+   2) "wiatr_ms"
+   3) "porywy_ms"
+   4) "zachmurzenie_proc"
+   5) "opady"
+   6) "widocznosc_km"
+
+### 13. Liczba pól obiektu kontrolera lotu
+> JSON.OBJLEN misja:1 $.dron.kontroler
+1) (integer) 3
+
+### 14. Długość tablic wykryć w całym dokumencie
+> JSON.ARRLEN misja:1 $..wykrycia
+1) (integer) 8
+
+### 15. Pozycja tagu AUTO w tablicy tagów
+> JSON.ARRINDEX misja:1 $.tagi '"AUTO"'
+1) (integer) 2
+
+### 16. Długość nazwy misji
+> JSON.STRLEN misja:1 $.nazwa
+1) (integer) 30
+
+### 17. Dane baterii w formacie RESP
+> JSON.RESP misja:1 $.telemetria.bateria
+1) 1) "{"
+   2) "start_v"
+   3) "16.8"
+   4) "koniec_v"
+   5) "14.1"
+   6) "zuzycie_mah"
+   7) (integer) 3920
+
+### 18. Rozmiar dokumentu w pamięci (bajty)
+> JSON.DEBUG MEMORY misja:1
+(integer) 7400
+
+### 19. Wpisanie uwag w miejsce wartości null
+> JSON.SET misja:1 $.uwagi '"Porywy wiatru do 7.8 m/s, cel utracony 2 razy."'
+OK
+
+### 20. Dopisanie dwóch tagów na koniec tablicy
+> JSON.ARRAPPEND misja:1 $.tagi '"zweryfikowana"' '"raport"'
+1) (integer) 6
+
+### 21. Wstawienie dodatkowego waypointu przed RTL (indeks 5)
+> JSON.ARRINSERT misja:1 $.waypointy 5 '{"nr":7,"typ":"WAYPOINT","lat":50.8125,"lon":19.12,"wys_m":20,"predkosc_ms":4.0,"wykonany":false}'
+1) (integer) 7
+
+### 22. Usunięcie wstawionego waypointu (zwraca usunięty element)
+> JSON.ARRPOP misja:1 $.waypointy 5
+1) "{"nr":7,"typ":"WAYPOINT","lat":50.8125,"lon":19.12,"wys_m":20,"predkosc_ms":4.0,"wykonany":false}"
+
+### 23. Doliczenie czasu lotu (545 s = ok. 0.15 h) do nalotu operatora
+> JSON.NUMINCRBY misja:1 $.operator.nalot_h 0.15
+"[42.65]"
+
+### 24. Zwiększenie prędkości na wszystkich waypointach o 10% (null pozostaje null)
+> JSON.NUMMULTBY misja:1 $.waypointy[*].predkosc_ms 1.1
+"[null,5.5,4.95,0.0,6.050000000000001,null]"
+
+### 25. Zatwierdzenie drugiej misji (zmiana false na true)
+> JSON.TOGGLE misja:2 $.zatwierdzona
+1) (integer) 1
+
+### 26. Dopisanie tekstu do istniejących uwag
+> JSON.STRAPPEND misja:2 $.uwagi '" Poprawione w modelu YOLO11s."'
+1) (integer) 76
+
+### 27. Scalenie pogody: zmiana wiatru, usunięcie porywów (null), dodanie ciśnienia
+> JSON.MERGE misja:1 $.pogoda '{"wiatr_ms":5.0,"porywy_ms":null,"cisnienie_hpa":1012}'
+OK
+
+### 28. Zmiana statusu w dwóch dokumentach jednym poleceniem
+> JSON.MSET misja:1 $.status '"zarchiwizowana"' misja:2 $.status '"zarchiwizowana"'
+OK
+
+### 29. Pozostawienie tylko dwóch pierwszych wykryć w drugiej misji
+> JSON.ARRTRIM misja:2 $.sledzenie.wykrycia 0 1
+1) (integer) 2
+
+### 30. Wyczyszczenie listy załączników drugiej misji
+> JSON.CLEAR misja:2 $.zalaczniki
+(integer) 1
+
+### 31. Usunięcie ramek bbox ze wszystkich wykryć drugiej misji
+> JSON.FORGET misja:2 $.sledzenie.wykrycia[*].bbox
+(integer) 2
+
+### 32. Usunięcie pustego pola zalaczniki z pierwszej misji
+> JSON.DEL misja:1 $.zalaczniki
+(integer) 1
+
+### 33. Sprawdzenie zmian w pierwszej misji
+> JSON.GET misja:1 $.status $.uwagi $.tagi $.pogoda $.operator.nalot_h
+"{"$.uwagi":["Porywy wiatru do 7.8 m/s, cel utracony 2 razy."],"$.status":["zarchiwizowana"],"$.pogoda":[{"temperatura_c":6.5,"wiatr_ms":5.0,"widocznosc_km":10,"zachmurzenie_proc":60,"opady":false,"cisnienie_hpa":1012}],"$.tagi":[["parking","samochod","AUTO","test-dlugi","zweryfikowana","raport"]],"$.operator.nalot_h":[42.65]}"
+
+### 34. Sprawdzenie zmian w drugiej misji
+> JSON.GET misja:2 $.status $.zatwierdzona $.uwagi $.sledzenie.wykrycia $.zalaczniki
+"{"$.uwagi":["Częste utraty celu przy zmianie kierunku lotu. Poprawione w modelu YOLO11s."],"$.zalaczniki":[[]],"$.sledzenie.wykrycia":[[{"t_s":35,"klasa":"osoba","pewnosc":0.71,"sledzony":true},{"t_s":120,"klasa":"rower","pewnosc":0.66,"sledzony":false}]],"$.status":["zarchiwizowana"],"$.zatwierdzona":[true]}"

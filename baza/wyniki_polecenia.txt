@@ -1,0 +1,297 @@
+### ===== STRING (ciągi znaków) =====
+
+### S1. Odczyt trzech parametrów ArduPilota jednym poleceniem
+> MGET param:WPNAV_SPEED param:RTL_ALT param:FENCE_RADIUS
+1) "500"
+2) "1500"
+3) "150"
+
+### S2. Zmiana prędkości lotu z odczytem poprzedniej wartości
+> SET param:WPNAV_SPEED 600 GET
+"500"
+
+### S3. Podniesienie napięcia ostrzegawczego baterii o 0.2 V (liczba zmiennoprzecinkowa)
+> INCRBYFLOAT param:BATT_LOW_VOLT 0.2
+"14.2"
+
+### S4. Próba nadpisania wersji firmware tylko wtedy, gdy klucz nie istnieje (zwraca nil - klucz istnieje)
+> SET firmware:ardupilot "4.6.0" NX
+(nil)
+
+### S5. Dodanie dwóch parametrów naraz, tylko jeśli żaden z nich jeszcze nie istnieje
+> MSETNX param:LOIT_SPEED 1250 param:LAND_SPEED 50
+(integer) 1
+
+### S6. Klucz tymczasowy: status trwającego lotu ważny 10 minut i sprawdzenie pozostałego czasu
+> SET status:lot_w_toku "Lot 16 - śledzenie osoby" EX 600
+OK
+> TTL status:lot_w_toku
+(integer) 600
+
+### S7. Odczyt i usunięcie statusu po wylądowaniu (jedno polecenie)
+> GETDEL status:lot_w_toku
+"Lot 16 - śledzenie osoby"
+
+### S8. Fragment tytułu projektu (bajty 0-22) i długość opisu w bajtach
+> GETRANGE projekt:tytul 0 22
+"Autonomiczny dron AI do"
+> STRLEN projekt:opis
+(integer) 163
+
+### ===== LIST (listy) =====
+
+### L1. Trzy najnowsze aktualności (identyfikatory)
+> LRANGE aktualnosci 0 2
+1) "4"
+2) "3"
+3) "2"
+
+### L2. Ostatnie zdarzenie lotu nr 14 (indeks ujemny)
+> LINDEX lot:14:zdarzenia -1
+"t+545s LAND, DISARM"
+
+### L3. Pozycja włączenia failsafe w dzienniku lotu nr 3
+> LPOS lot:3:zdarzenia "t+147s FAILSAFE: RTL"
+(integer) 4
+
+### L4. Wstawienie brakującego zdarzenia przed wpisem o błędzie EKF w locie nr 6
+> LINSERT lot:6:zdarzenia BEFORE "t+058s EKF variance: kompas" "t+050s Ostrzeżenie: wibracje powyżej 60 m/s2"
+(integer) 7
+
+### L5. Przeniesienie pierwszego zadania z listy do zrobienia na koniec listy zrobionych
+> LMOVE zadania:do_zrobienia zadania:zrobione LEFT RIGHT
+"Wydrukować osłony śmigieł z PETG"
+
+### L6. Zmiana treści zadania na pozycji 0
+> LSET zadania:do_zrobienia 0 "Przetestować YOLO11s w INT8 i porównać z FP16"
+OK
+
+### L7. Pobranie zadania z pierwszej niepustej listy (zadania pilne nie istnieją, więc z do_zrobienia)
+> LMPOP 2 zadania:pilne zadania:do_zrobienia LEFT COUNT 1
+1) "zadania:do_zrobienia"
+2) 1) "Przetestować YOLO11s w INT8 i porównać z FP16"
+
+### L8. Stan list zadań po zmianach
+> LRANGE zadania:do_zrobienia 0 -1
+1) "Przeprowadzić testy YOLO11n"
+2) "Strojenie PID po zmianie śmigieł"
+3) "Test śledzenia w nocy"
+4) "Napisać rozdział 4 pracy magisterskiej"
+> LLEN zadania:zrobione
+(integer) 6
+
+### ===== SET (zbiory) =====
+
+### Z1. Wydruki z PETG, które są gotowe do pobrania (część wspólna)
+> SINTER material:PETG wydruki:gotowe
+1) "1"
+2) "2"
+
+### Z2. Klasy wykryte w locie 14, których nie było w locie 11 (różnica zbiorów)
+> SDIFF lot:14:klasy lot:11:klasy
+1) "ciezarowka"
+
+### Z3. Wszystkie klasy obiektów wykryte w lotach 10 i 14 (suma zbiorów)
+> SUNION lot:10:klasy lot:14:klasy
+1) "pies"
+2) "rower"
+3) "osoba"
+4) "samochod"
+5) "ciezarowka"
+
+### Z4. Liczba klas obiektów wykrytych jednocześnie w lotach 4, 8 i 13 (część wspólna, tylko liczność)
+> SINTERCARD 3 lot:4:klasy lot:8:klasy lot:13:klasy
+(integer) 3
+
+### Z5. Czy model śledzi te klasy? (osoba, kot, dron)
+> SMISMEMBER yolo:klasy_sledzone osoba kot dron
+1) (integer) 1
+2) (integer) 1
+3) (integer) 0
+
+### Z6. Klasy śledzone przez model, których nie wykryto w żadnym locie (zapis wyniku do nowego zbioru)
+> SDIFFSTORE klasy:niewykryte yolo:klasy_sledzone lot:1:klasy lot:2:klasy lot:3:klasy lot:4:klasy lot:5:klasy lot:6:klasy lot:7:klasy lot:8:klasy lot:9:klasy lot:10:klasy lot:11:klasy lot:12:klasy lot:13:klasy lot:14:klasy lot:15:klasy
+(integer) 3
+> SMEMBERS klasy:niewykryte
+1) "motocykl"
+2) "autobus"
+3) "kot"
+
+### Z7. Przeniesienie silników z kategorii napęd do elektroniki (przykład SMOVE) i liczność obu zbiorów
+> SMOVE kategoria:naped kategoria:elektronika silniki
+(integer) 1
+> SCARD kategoria:elektronika
+(integer) 6
+> SCARD kategoria:naped
+(integer) 0
+
+### Z8. Trzy losowe loty do ponownej analizy nagrań
+> SRANDMEMBER loty:wszystkie 3
+1) "8"
+2) "4"
+3) "13"
+
+### ===== SORTED SET (zbiory posortowane) =====
+
+### R1. Trzy najdłuższe loty z czasem w sekundach
+> ZREVRANGE ranking:loty:czas 0 2 WITHSCORES
+1) "14"
+2) "545"
+3) "11"
+4) "530"
+5) "8"
+6) "512"
+
+### R2. Loty z co najmniej 250 wykryciami
+> ZRANGE ranking:loty:wykrycia 250 +inf BYSCORE WITHSCORES
+1) "10"
+2) "263"
+3) "15"
+4) "287"
+5) "11"
+6) "302"
+7) "14"
+8) "318"
+
+### R3. Liczba lotów trwających od 5 do 8 minut (300-480 s)
+> ZCOUNT ranking:loty:czas 300 480
+(integer) 6
+
+### R4. Miejsce lotu nr 14 w rankingu wykryć razem z liczbą wykryć
+> ZREVRANK ranking:loty:wykrycia 14 WITHSCORE
+1) (integer) 0
+2) "318"
+
+### R5. Wydajność dwóch modeli YOLO11 jednym poleceniem
+> ZMSCORE ranking:yolo:fps yolo11n yolo11s
+1) "90"
+2) "55"
+
+### R6. Korekta liczby wykryć w locie nr 9 po ponownej analizie nagrania (+12)
+> ZINCRBY ranking:loty:wykrycia 12 9
+"110"
+> HINCRBY lot:9 wykrycia 12
+(integer) 110
+
+### R7. Ranking łączony modeli: mAP + 0.1 * FPS (część wspólna rankingów z wagami, wyniki sumowane)
+> ZINTERSTORE ranking:yolo:laczny 2 ranking:yolo:map ranking:yolo:fps WEIGHTS 1 0.1
+(integer) 4
+> ZREVRANGE ranking:yolo:laczny 0 -1 WITHSCORES
+1) "yolo11s"
+2) "52.5"
+3) "yolov8s"
+4) "50.1"
+5) "yolo11n"
+6) "48.5"
+7) "yolov8n"
+8) "45.8"
+
+### R8. Trzy najkrótsze loty zapisane jako osobny ranking
+> ZRANGESTORE ranking:loty:najkrotsze ranking:loty:czas 0 2
+(integer) 3
+> ZRANGE ranking:loty:najkrotsze 0 -1 WITHSCORES
+1) "6"
+2) "95"
+3) "12"
+4) "160"
+5) "3"
+6) "188"
+
+### ===== HASH (tablice asocjacyjne) =====
+
+### H1. Wybrane pola lotu nr 14
+> HMGET lot:14 data model czas_s wykrycia wynik
+1) "2026-11-21"
+2) "yolo11s"
+3) "545"
+4) "318"
+5) "udany"
+
+### H2. Nazwy pól i liczba pól w opisie modelu YOLO11s
+> HKEYS yolo:yolo11s
+1) "nazwa"
+2) "parametry_mln"
+3) "map50_95"
+4) "fps_benchmark"
+5) "rozdzielczosc"
+6) "format"
+> HLEN yolo:yolo11s
+(integer) 6
+
+### H3. Kamera po dodaniu dłuższej taśmy CSI jest cięższa o 2.5 g
+> HINCRBYFLOAT sprzet:kamera waga_g 2.5
+"6.5"
+
+### H4. Czy kamera ma zdjęcie w bazie?
+> HEXISTS sprzet:kamera obrazek
+(integer) 0
+
+### H5. Próba ustawienia statusu wydruku 1 tylko gdy pole nie istnieje (zwraca 0 - pole istnieje)
+> HSETNX wydruk:1 gotowe 0
+(integer) 0
+
+### H6. Długość opisu Jetsona w bajtach
+> HSTRLEN sprzet:jetson opis
+(integer) 545
+
+### H7. Chwilowy stan naładowania baterii - pole wygasające po godzinie (TTL pojedynczego pola)
+> HSET sprzet:bateria stan_naladowania_proc 87
+(integer) 1
+> HEXPIRE sprzet:bateria 3600 FIELDS 1 stan_naladowania_proc
+1) (integer) 1
+> HTTL sprzet:bateria FIELDS 1 stan_naladowania_proc
+1) (integer) 3600
+
+### H8. Wszystkie pola opisu silników
+> HGETALL sprzet:silniki
+1) "waga_g"
+2) "252"
+3) "nazwa"
+4) "Emax ECO 3115 900KV"
+5) "opis"
+6) "Bezszczotkowe silniki 3115 o współczynniku 900 KV, przeznaczone do zasilania 4-6S i większych śmigieł. Na dronie pracują 4 sztuki (podana masa dotyczy kompletu)."
+7) "kategoria"
+8) "naped"
+
+### ===== BITMAP (tablice bitów) - bit nr N = N-ty dzień roku 2026 =====
+
+### B1. Czy 31 października (304. dzień roku) był lot?
+> GETBIT loty:2026:dni 304
+(integer) 1
+
+### B2. Liczba dni z lotami w całym roku i w październiku (dni 274-304)
+> BITCOUNT loty:2026:dni
+(integer) 15
+> BITCOUNT loty:2026:dni 274 304 BIT
+(integer) 6
+
+### B3. Pierwszy dzień z lotem w roku i pierwszy dzień z lotem w listopadzie (od dnia 305)
+> BITPOS loty:2026:dni 1
+(integer) 248
+> BITPOS loty:2026:dni 1 305 -1 BIT
+(integer) 311
+
+### B4. Dni z lotem, ale bez udanego śledzenia (BITOP DIFF = loty AND NOT udane)
+> BITOP DIFF loty:2026:bez_sledzenia loty:2026:dni sledzenie:2026:udane
+(integer) 42
+> BITCOUNT loty:2026:bez_sledzenia
+(integer) 4
+
+### B5. Dni jakiejkolwiek pracy przy dronie: lot lub drukowanie części (BITOP OR)
+> BITOP OR praca:2026:dni loty:2026:dni druk:2026:dni
+(integer) 42
+> BITCOUNT praca:2026:dni
+(integer) 18
+
+### B6. Zapis nowego lotu 5 grudnia (339. dzień roku) - zwraca poprzednią wartość bitu
+> SETBIT loty:2026:dni 339 1
+(integer) 0
+
+### B7. Liczniki lotów w miesiącach jako 8-bitowe liczby w jednej bitmapie (BITFIELD, #9 = wrzesień)
+> BITFIELD loty:2026:na_miesiac SET u8 #9 4 SET u8 #10 6 SET u8 #11 5
+1) (integer) 0
+2) (integer) 0
+3) (integer) 0
+> BITFIELD loty:2026:na_miesiac INCRBY u8 #12 1 GET u8 #10
+1) (integer) 1
+2) (integer) 6

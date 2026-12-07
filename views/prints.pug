@@ -1,0 +1,66 @@
+extends layout
+
+block content
+  h1 Moje wydruki 3D do drona
+
+  div(style="text-align: center; margin-bottom: 25px; background: white; padding: 15px; border-radius: 8px;")
+    img(src="/images/drukarka.jpg" alt="Moja drukarka 3D - Bambu Lab" style="max-width: 100%; max-height: 350px; border-radius: 8px;")
+    p(style="color: #666; font-size: 0.9em; margin-top: 10px;") Moja drukarka 3D Bambu Lab P2S do szybkiego prototypowania elementów ramy i mocowań.
+
+  h3 Filtruj modele
+  form(action="/prints" method="GET" style="background: #eee; padding: 15px; border-radius: 5px; margin-bottom: 20px;")
+    label(for="f-nazwa") Nazwa elementu:
+    input#f-nazwa(type="text" name="nazwa" value=filtry.nazwa placeholder="Np. Mocowanie kamery")
+
+    label(for="f-material") Materiał:
+    select#f-material(name="material")
+      option(value="Wszystkie") Wszystkie
+      each m in materialy
+        option(value=m selected=(m === filtry.material))= m
+
+    div.checkbox-group
+      input(type="checkbox" name="gotowe" id="gotowe" checked=filtry.gotowe)
+      label(for="gotowe") Pokaż tylko pliki gotowe do pobrania (.3mf)
+
+    button.btn(type="submit") Zastosuj filtry
+
+  h3 Wyniki (#{wydruki.length}):
+  if wydruki.length > 0
+    ul
+      each wydruk in wydruki
+        li(style="margin-bottom: 15px;")
+          strong
+            a(href=`/prints/wydruk/${wydruk.id}` style="color: #333; text-decoration: none;") #{wydruk.nazwa}
+          span  (Materiał: #{wydruk.material}, waga: #{wydruk.waga_g} g, czas druku: #{wydruk.czas_druku_min} min)
+          br
+
+          a(href=`/prints/wydruk/${wydruk.id}` style="color: #2196F3; font-size: 0.9em; margin-right: 10px;") [ Zobacz szczegóły ]
+
+          if wydruk.gotowe === '1'
+            a(href=`/downloads/${wydruk.id}.3mf` style="color: #4CAF50; font-size: 0.9em;") [ Pobierz plik .3mf ]
+          else
+            span(style="color: #999; font-size: 0.9em;") (Brak pliku do pobrania)
+  else
+    p(style="color: red;") Brak wydruków spełniających kryteria.
+
+  h3 Dodaj nowy wydruk
+  if blad
+    div.alert-blad= blad
+  form.formularz(action="/prints/dodaj" method="POST" enctype="multipart/form-data")
+    label(for="d-nazwa") Nazwa elementu:
+    input#d-nazwa(type="text" name="nazwa" required placeholder="Np. Uchwyt kamery termowizyjnej")
+    label(for="d-material") Materiał:
+    select#d-material(name="material")
+      each m in materialy
+        option(value=m)= m
+    label(for="d-waga") Waga wydruku [g]:
+    input#d-waga(type="number" name="waga_g" step="0.1" min="0.1" required)
+    label(for="d-czas") Czas druku [min]:
+    input#d-czas(type="number" name="czas_druku_min" min="1" required)
+    label(for="d-data") Data druku:
+    input#d-data(type="date" name="data_druku" value=dzisiaj)
+    label(for="d-opis") Opis:
+    input#d-opis(type="text" name="opis" placeholder="Do czego służy element")
+    label(for="d-plik") Plik projektu .3mf (opcjonalnie – z plikiem wydruk będzie gotowy do pobrania):
+    input#d-plik(type="file" name="plik_3mf" accept=".3mf" style="background: white;")
+    button.btn(type="submit") Dodaj wydruk do bazy

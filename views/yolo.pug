@@ -2,7 +2,7 @@ extends layout
 
 block content
   h1 Porównanie modeli YOLO
-  p Ranking według dokładności (zbiór posortowany #[code ranking:yolo:map]), dane modeli z tablic asocjacyjnych #[code yolo:&lt;model&gt;]. Wszystkie modele uruchamiane na Jetson Orin Nano.
+  p Ranking według dokładności (zbiór posortowany  ranking:yolo:map), dane modeli z tablic asocjacyjnych  yolo:&lt;model&gt;. Wszystkie modele uruchamiane na Jetson Orin Nano.
 
   table.tabela
     thead
@@ -30,7 +30,7 @@ block content
     |  – #{najszybszy.fps} FPS
 
   h2 Śledzone klasy obiektów
-  p Zbiór #[code yolo:klasy_sledzone]:
+  p Zbiór yolo:klasy_sledzone:
   p
     each k in klasy
       span.znacznik= k
